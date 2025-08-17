@@ -11,6 +11,7 @@ import tempfile
 
 router = APIRouter(prefix="/api", tags=["data"])
 
+
 @router.post("/upload", response_model=TableInfo)
 async def upload_file(file: UploadFile = File(...)):
     """上传文件并加载到数据库"""
@@ -18,27 +19,27 @@ async def upload_file(file: UploadFile = File(...)):
         # 验证文件格式
         if not is_supported_format(file.filename):
             raise HTTPException(
-                status_code=400, 
+                status_code=400,
                 detail=f"Unsupported file format. Supported formats: {settings.supported_formats}"
             )
-        
+
         # 验证文件大小
         if file.size and file.size > settings.max_file_size:
             raise HTTPException(
                 status_code=400,
                 detail=f"File size exceeds maximum limit of {settings.max_file_size} bytes"
             )
-        
+
         # 使用临时文件处理上传，不保存到磁盘
         import tempfile
         import os
-        
+
         # 创建临时文件
         with tempfile.NamedTemporaryFile(delete=False, suffix=os.path.splitext(file.filename)[1]) as temp_file:
             content = await file.read()
             temp_file.write(content)
             temp_file_path = temp_file.name
-        
+
         try:
             # 处理文件上传（使用临时文件）
             table_info = data_service.upload_file(temp_file_path, file.filename)
@@ -46,13 +47,14 @@ async def upload_file(file: UploadFile = File(...)):
             # 删除临时文件
             if os.path.exists(temp_file_path):
                 os.unlink(temp_file_path)
-        
+
         return table_info
-    
+
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+
 
 @router.post("/load-url", response_model=TableInfo)
 async def load_from_url(request: URLDataRequest):
@@ -60,11 +62,12 @@ async def load_from_url(request: URLDataRequest):
     try:
         table_info = data_service.load_from_url(request)
         return table_info
-    
+
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+
 
 @router.get("/tables", response_model=List[TableInfo])
 async def get_tables():
@@ -74,13 +77,14 @@ async def get_tables():
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
 
+
 @router.get("/tables/{table_name}/data", response_model=QueryResponse)
 async def get_table_data(
-    table_name: str,
-    page: int = Query(1, ge=1),
-    page_size: int = Query(100, ge=1, le=1000),
-    order_by: str = Query(None),
-    order_desc: bool = Query(False)
+        table_name: str,
+        page: int = Query(1, ge=1),
+        page_size: int = Query(100, ge=1, le=1000),
+        order_by: str = Query(None),
+        order_desc: bool = Query(False)
 ):
     """获取表数据（分页）"""
     try:
@@ -96,6 +100,7 @@ async def get_table_data(
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
 
+
 @router.get("/tables/{table_name}/stats", response_model=TableStats)
 async def get_table_stats(table_name: str):
     """获取表统计信息"""
@@ -106,6 +111,7 @@ async def get_table_stats(table_name: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
 
+
 @router.post("/tables/query", response_model=QueryResponse)
 async def query_table(request: QueryRequest):
     """查询表数据（支持筛选）"""
@@ -115,6 +121,7 @@ async def query_table(request: QueryRequest):
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+
 
 @router.delete("/tables/{table_name}")
 async def delete_table(table_name: str):
@@ -129,6 +136,7 @@ async def delete_table(table_name: str):
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
+
 
 @router.get("/health")
 async def health_check():

@@ -2,9 +2,11 @@ from typing import List, Optional, Any, Dict
 from pydantic import BaseModel, HttpUrl
 from enum import Enum
 
+
 class FileSource(str, Enum):
     UPLOAD = "upload"
     URL = "url"
+
 
 class SupportedFormat(str, Enum):
     CSV = "csv"
@@ -12,6 +14,7 @@ class SupportedFormat(str, Enum):
     JSON = "json"
     PARQUET = "parquet"
     AVRO = "avro"
+
 
 class FileInfo(BaseModel):
     filename: str
@@ -21,11 +24,13 @@ class FileInfo(BaseModel):
     url: Optional[HttpUrl] = None
     upload_time: str
 
+
 class TableInfo(BaseModel):
     name: str
     columns: List[str]
     row_count: int
     file_info: FileInfo
+
 
 class ColumnStats(BaseModel):
     name: str
@@ -36,6 +41,7 @@ class ColumnStats(BaseModel):
     max_value: Optional[Any] = None
     avg_value: Optional[float] = None
 
+
 class TableStats(BaseModel):
     table_name: str
     total_rows: int
@@ -44,10 +50,12 @@ class TableStats(BaseModel):
     text_columns: int
     columns: List[ColumnStats]
 
+
 class FilterCondition(BaseModel):
     column: str
     operator: str  # eq, ne, gt, lt, contains
     value: str
+
 
 class QueryRequest(BaseModel):
     table_name: str
@@ -57,10 +65,12 @@ class QueryRequest(BaseModel):
     order_by: Optional[str] = None
     order_desc: bool = False
 
+
 class URLDataRequest(BaseModel):
     url: HttpUrl
     table_name: Optional[str] = None
     format: Optional[SupportedFormat] = None
+
 
 class QueryResponse(BaseModel):
     data: List[Dict[str, Any]]

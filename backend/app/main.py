@@ -22,6 +22,7 @@ app.add_middleware(
 # 注册路由
 app.include_router(data_router)
 
+
 @app.get("/")
 async def root():
     """根路径"""
@@ -32,8 +33,10 @@ async def root():
         "health": "/api/health"
     }
 
+
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run(
         "app.main:app",
         host="0.0.0.0",
